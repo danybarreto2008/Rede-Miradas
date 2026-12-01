@@ -33,7 +33,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'rede_miradas/css/login-colagem.css' %}?v=3"
+        href="{% static 'rede_miradas/css/login-colagem.css' %}?v=20261130_1"
     >
 
 </head>
@@ -128,6 +128,28 @@
 
 
                 <!-- =================================================
+                     MENSAGENS DO SISTEMA
+                     ================================================= -->
+
+                {% if messages %}
+
+                    <div class="mensagens-login-split">
+
+                        {% for message in messages %}
+
+                            <div class="mensagem-alerta-login mensagem-{{ message.tags|default:'info' }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+
+                <!-- =================================================
                      ERRO GERAL
                      ================================================= -->
 
@@ -156,6 +178,7 @@
                 <form
                     method="post"
                     action="{% url 'account_login' %}"
+                    id="form-login"
                 >
 
                     {% csrf_token %}
@@ -172,7 +195,7 @@
 
                         <div class="campo-com-icone">
 
-                            <i class="bi bi-person icone-campo"></i>
+                            <i class="bi bi-envelope icone-campo"></i>
 
                             <input
                                 type="email"
@@ -180,6 +203,7 @@
                                 id="id_login"
                                 autocomplete="email"
                                 placeholder="Digite seu e-mail"
+                                value="{{ form.login.value|default:'' }}"
                                 required
                             >
 
@@ -199,40 +223,48 @@
 
 
 
-                   <div class="campo-login-split">
+                    <!-- SENHA -->
 
-                    <label for="id_password">
-                        Senha
-                    </label>
+                    <div class="campo-login-split">
 
-                    <div class="campo-com-icone">
+                        <label for="id_password">
+                            Senha
+                        </label>
 
-                        <i class="bi bi-eye icone-campo icone-senha"
-                        id="icone-senha"></i>
+                        <div class="campo-com-icone">
 
-                        <input
-                            type="password"
-                            name="password"
-                            id="id_password"
-                            autocomplete="current-password"
-                            placeholder="Digite sua senha"
-                            required
-                        >
+                            <i class="bi bi-lock icone-campo"></i>
 
-                    </div>
+                            <input
+                                type="password"
+                                name="password"
+                                id="id_password"
+                                autocomplete="current-password"
+                                placeholder="Digite sua senha"
+                                required
+                            >
 
-                    {% if form.password.errors %}
-                        <div class="erro-campo-login-split">
-
-                            {% for error in form.password.errors %}
-                                {{ error }}
-
-                            {% endfor %}
+                            <i
+                                class="bi bi-eye icone-campo icone-senha"
+                                id="icone-senha"
+                                role="button"
+                                tabindex="0"
+                                aria-label="Mostrar senha"
+                            ></i>
 
                         </div>
-                    {% endif %}
 
-                </div>
+                        {% if form.password.errors %}
+                            <div class="erro-campo-login-split">
+
+                                {% for error in form.password.errors %}
+                                    {{ error }}
+                                {% endfor %}
+
+                            </div>
+                        {% endif %}
+
+                    </div>
 
 
                     <!-- ESQUECI SENHA -->
@@ -255,7 +287,7 @@
 
                         <input
                             type="hidden"
-                            name="next"
+                            name="{{ redirect_field_name|default:'next' }}"
                             value="{{ redirect_field_value }}"
                         >
 
@@ -264,12 +296,15 @@
 
 
                     <!-- BOTÃO ACESSAR -->
+
                     <button
                         type="submit"
                         class="btn-login-split"
                     >
                         <span>Acessar</span>
                     </button>
+
+                </form>
 
 
 
@@ -289,30 +324,30 @@
 
                 <!-- SUAP -->
 
-                    <a
-                        href="{% provider_login_url 'suap' %}"
-                        class="btn-social-login-split btn-suap"
-                    >
-                        <i class="bi bi-building"></i>
+                <a
+                    href="{% provider_login_url 'suap' next=redirect_field_value %}"
+                    class="btn-social-login-split btn-suap"
+                >
+                    <i class="bi bi-building"></i>
 
-                        <span>
-                            Entrar com SUAP
-                        </span>
-                    </a>
+                    <span>
+                        Entrar com SUAP
+                    </span>
+                </a>
 
 
-                    <!-- GOOGLE -->
+                <!-- GOOGLE -->
 
-                    <a
-                        href="{% provider_login_url 'google' %}"
-                        class="btn-social-login-split btn-google"
-                    >
-                        <i class="bi bi-google"></i>
+                <a
+                    href="{% provider_login_url 'google' next=redirect_field_value %}"
+                    class="btn-social-login-split btn-google"
+                >
+                    <i class="bi bi-google"></i>
 
-                        <span>
-                            Entrar com Google
-                        </span>
-                    </a>
+                    <span>
+                        Entrar com Google
+                    </span>
+                </a>
 
 
 
@@ -344,95 +379,114 @@
     </div>
 
 
-</body>
-<script>
+    <script>
 
-    const senha = document.getElementById("id_password");
-    const iconeSenha = document.getElementById("icone-senha");
+        const senha = document.getElementById("id_password");
+        const iconeSenha = document.getElementById("icone-senha");
 
+        function alternarVisibilidadeSenha() {
 
-    iconeSenha.addEventListener("click", function () {
+            if (senha.type === "password") {
 
-        if (senha.type === "password") {
+                senha.type = "text";
 
-            senha.type = "text";
+                iconeSenha.classList.remove("bi-eye");
+                iconeSenha.classList.add("bi-eye-slash");
+                iconeSenha.setAttribute("aria-label", "Ocultar senha");
 
-            iconeSenha.classList.remove("bi-eye");
+            } else {
 
-            iconeSenha.classList.add("bi-eye-slash");
+                senha.type = "password";
 
-        } else {
+                iconeSenha.classList.remove("bi-eye-slash");
+                iconeSenha.classList.add("bi-eye");
+                iconeSenha.setAttribute("aria-label", "Mostrar senha");
 
-            senha.type = "password";
-
-            iconeSenha.classList.remove("bi-eye-slash");
-
-            iconeSenha.classList.add("bi-eye");
+            }
 
         }
 
-    });
+        if (iconeSenha && senha) {
 
-</script>
-<script>
+            iconeSenha.addEventListener("click", alternarVisibilidadeSenha);
 
-    const botoesSocial = document.querySelectorAll(".btn-social-login-split");
+            iconeSenha.addEventListener("keydown", function (event) {
 
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    alternarVisibilidadeSenha();
+                }
 
-    botoesSocial.forEach(function(botao) {
+            });
 
-        botao.addEventListener("click", function(event) {
+        }
 
-            event.preventDefault();
+    </script>
 
+    <script>
 
-            const destino = botao.href;
+        const botoesSocial = document.querySelectorAll(".btn-social-login-split");
+        let redirecionandoSocial = false;
 
+        botoesSocial.forEach(function (botao) {
 
-            /* Começa a animação */
+            botao.addEventListener("click", function (event) {
 
-            botao.classList.add("animando");
+                event.preventDefault();
 
+                if (redirecionandoSocial) {
+                    return;
+                }
 
-            /* Espera a animação terminar */
+                redirecionandoSocial = true;
 
-            setTimeout(function() {
+                const destino = botao.href;
 
-                window.location.href = destino;
+                botao.classList.add("animando");
 
-            }, 450);
+                setTimeout(function () {
+
+                    window.location.href = destino;
+
+                }, 450);
+
+            });
 
         });
 
-    });
+    </script>
 
-</script>
-<script>
+    <script>
 
-    const formularioLogin = document.querySelector(
-        '.login-form-conteudo form'
-    );
+        const formularioLogin = document.getElementById("form-login");
+        const botaoAcessar = document.querySelector(".btn-login-split");
+        let enviandoLogin = false;
 
-    const botaoAcessar = document.querySelector(
-        '.btn-login-split'
-    );
+        if (formularioLogin && botaoAcessar) {
 
+            formularioLogin.addEventListener("submit", function (event) {
 
-    formularioLogin.addEventListener("submit", function(event) {
+                event.preventDefault();
 
-        event.preventDefault();
+                if (enviandoLogin) {
+                    return;
+                }
 
+                enviandoLogin = true;
 
-        botaoAcessar.classList.add("animando");
+                botaoAcessar.classList.add("animando");
 
+                setTimeout(function () {
 
-        setTimeout(function() {
+                    formularioLogin.submit();
 
-            formularioLogin.submit();
+                }, 450);
 
-        }, 450);
+            });
 
-    });
+        }
 
-</script>
+    </script>
+
+</body>
 </html>
