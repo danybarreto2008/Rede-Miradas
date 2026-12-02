@@ -208,10 +208,23 @@ else:
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
+
+# Segurança de sessão, cookies e cabeçalhos (compatível com HTTP e HTTPS via .env)
+USE_HTTPS = os.getenv('USE_HTTPS', 'False') == 'True'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SECURE = USE_HTTPS
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+PASSWORD_RESET_TIMEOUT = 86400
 
 SITE_ID = 1
 
@@ -255,7 +268,10 @@ ACCOUNT_SIGNUP_FIELDS = [
     'password2*',
 ]
 
-ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+ACCOUNT_ADAPTER = 'rede_miradas.adapters.SafeEmailAccountAdapter'
+ACCOUNT_EMAIL_VERIFICATION = 'optional'
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = True
 
 #conecta automaticamente SUAP/Google se o e-mail já existir no banco
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
