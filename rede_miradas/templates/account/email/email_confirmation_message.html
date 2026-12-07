@@ -1,0 +1,4 @@
+{% extends "account/email/_base_email.html" %}
+{% block titulo %}Confirme seu e-mail{% endblock %}
+{% block texto %}Falta um passo para ativar sua conta.{% endblock %}
+{% block botao %}<a href="{{ activate_url }}" style="display:inline-block;background-color:#7c3aed;background-image:linear-gradient(90deg,#06b6d4,#7c3aed);color:#ffffff;font-weight:bold;padding:14px 28px;border-radius:8px;text-decoration:none;">Confirmar e-mail</a>{% endblock %}

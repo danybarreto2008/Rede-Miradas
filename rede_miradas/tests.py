@@ -20,7 +20,7 @@ class AutenticacaoEmailSegurancaTests(TestCase):
         self.reset_url = reverse("account_reset_password")
 
     def test_configuracoes_seguranca_e_email_ativas(self):
-        self.assertEqual(settings.ACCOUNT_EMAIL_VERIFICATION, "optional")
+        self.assertEqual(settings.ACCOUNT_EMAIL_VERIFICATION, "mandatory")
         self.assertEqual(
             settings.ACCOUNT_ADAPTER,
             "rede_miradas.adapters.SafeEmailAccountAdapter",
@@ -33,7 +33,7 @@ class AutenticacaoEmailSegurancaTests(TestCase):
         self.assertTrue(settings.SECURE_CONTENT_TYPE_NOSNIFF)
         self.assertGreater(settings.EMAIL_TIMEOUT, 0)
 
-    def test_login_email_nao_verificado_funciona_sem_smtp(self):
+    def test_login_email_nao_verificado_e_bloqueado_sem_smtp(self):
         usuario = User.objects.create_user(
             username="nao_verificado",
             email="naoverificado@miradas.com",
@@ -59,10 +59,10 @@ class AutenticacaoEmailSegurancaTests(TestCase):
             )
 
         self.assertEqual(resp.status_code, 302)
-        self.assertEqual(resp["Location"], reverse("pos_login"))
-        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(resp["Location"], reverse("account_email_verification_sent"))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
-    def test_login_usuario_sem_registro_emailaddress_funciona(self):
+    def test_login_usuario_sem_registro_emailaddress_exige_confirmacao(self):
         User.objects.create_user(
             username="legado_sem_ea",
             email="legado@ifrn.edu.br",
@@ -78,8 +78,8 @@ class AutenticacaoEmailSegurancaTests(TestCase):
         )
 
         self.assertEqual(resp.status_code, 302)
-        self.assertEqual(resp["Location"], reverse("pos_login"))
-        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(resp["Location"], reverse("account_email_verification_sent"))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_login_senha_incorreta_falha_e_preserva_email(self):
         User.objects.create_user(
@@ -121,8 +121,8 @@ class AutenticacaoEmailSegurancaTests(TestCase):
                 )
 
         self.assertEqual(resp.status_code, 302)
-        self.assertEqual(resp["Location"], reverse("pos_login"))
-        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(resp["Location"], reverse("account_email_verification_sent"))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
         usuario = User.objects.get(email="novo_aluno@miradas.com")
         self.assertTrue(
@@ -147,7 +147,7 @@ class AutenticacaoEmailSegurancaTests(TestCase):
         )
 
         self.assertEqual(resp.status_code, 302)
-        self.assertEqual(resp["Location"], reverse("pos_login"))
+        self.assertEqual(resp["Location"], reverse("account_email_verification_sent"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["smtp_ok@miradas.com"])
 
@@ -174,7 +174,8 @@ class AutenticacaoEmailSegurancaTests(TestCase):
             },
         )
 
-        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp["Location"], reverse("account_email_verification_sent"))
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual(User.objects.filter(email="suap_aluno@gmail.com").count(), 1)
         existente.refresh_from_db()
