@@ -1706,3 +1706,4 @@ html.lenis body {
         transition: none;
     }
 }
+.flutuante.flutuante-lapis { width: clamp(50px, 7vw, 100px); }

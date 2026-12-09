@@ -1636,3 +1636,7 @@ body main:has(.trilhas-pagina) {
 body main:has(.pagina-sobre) {
     padding-top: 0 !important;
 }
+.avisos-flutuantes {
+    position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+    width: min(92vw, 600px); z-index: 2000;
+}

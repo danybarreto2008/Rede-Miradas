@@ -1,4 +1,3 @@
-
 {% load static %}
 {% load socialaccount %}
 
@@ -438,7 +437,7 @@
     <main>
 
         {% if messages %}
-        <div class="container pt-3">
+        <div class="avisos-flutuantes">
 
             {% for message in messages %}
             <div
@@ -644,6 +643,37 @@
         });
     </script>
     {% endif %}
+
+    <!-- Alertas, cores dos interesses e perfil no celular -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // alertas: remove repetidos e some após 6s
+        const vistos = new Set();
+        document.querySelectorAll('.avisos-flutuantes .alert').forEach(function (a) {
+            const texto = a.textContent.trim();
+            if (vistos.has(texto)) return a.remove();
+            vistos.add(texto);
+            setTimeout(function () { a.remove(); }, 6000);
+        });
+
+        // cores dos interesses
+        document.querySelectorAll('.perfil-ocupacoes, .chips-ocupacoes').forEach(function (lista) {
+            Array.from(lista.children).forEach(function (item, i) {
+                item.style.setProperty('--h', Math.round(i * 137.5) % 360);
+            });
+        });
+
+        // no celular, as informações vão para dentro do card
+        const info = document.querySelector('.perfil-banner-info');
+        const card = document.querySelector('.perfil-cartao');
+        const banner = document.querySelector('.perfil-banner');
+        if (!info || !card || !banner) return;
+        const tela = window.matchMedia('(max-width: 900px)');
+        function ajustar() { (tela.matches ? card : banner).appendChild(info); }
+        tela.addEventListener('change', ajustar);
+        ajustar();
+    });
+    </script>
 
 </body>
 </html>

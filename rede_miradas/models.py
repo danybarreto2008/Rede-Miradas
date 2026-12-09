@@ -123,6 +123,20 @@ class Perfil(models.Model):
         ("ator", "Ator / Atriz"),
         ("fotografo", "Fotógrafo(a)"),
         ("designer", "Designer"),
+        ("cinema", "Cinema"), ("audiovisual", "Audiovisual"),
+        ("informatica", "Informática"), ("fotografia", "Fotografia"),
+        ("jornalismo", "Jornalismo"), ("publicidade", "Publicidade"),
+        ("letras", "Letras"), ("artes", "Artes Visuais"),
+        ("teatro", "Teatro"), ("musica", "Música"), ("danca", "Dança"),
+        ("pedagogia", "Pedagogia"), ("engenharia", "Engenharia"),
+        ("direito", "Direito"), ("saude", "Saúde"),
+        ("programador", "Programação"), ("social_media", "Social Media"),
+        ("produtor", "Produção cultural"), ("autonomo", "Autônomo(a)"),
+        ("animacao", "Animação"), ("games", "Games"),
+        ("leitura", "Leitura"), ("escrita", "Escrita"),
+        ("desenho", "Desenho"), ("esportes", "Esportes"),
+        ("viagens", "Viagens"), ("culinaria", "Culinária"),
+        ("podcast", "Podcast"), ("series", "Séries"), ("animes", "Animes"),
     ]
 
     usuario = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -178,9 +192,8 @@ class Perfil(models.Model):
     cidade = models.CharField(max_length=100, blank=True)
 
     # guarda as chaves de OCUPACOES_CHOICES separadas por vírgula
-    ocupacoes = models.CharField(
-        max_length=300, blank=True, verbose_name="Características"
-    )
+
+    ocupacoes = models.TextField(blank=True, verbose_name="Características")
 
     facebook = models.URLField(blank=True)
 
