@@ -15,6 +15,9 @@ Notícias | Rede Miradas
 <div class="pagina-noticias">
 
     {# ================= DESTAQUE PRINCIPAL ================= #}
+    {# AJAX: a busca troca o que está dentro desta div #}
+    <div id="area-destaque">
+
     {% if destaque %}
 
         <section class="destaque-full"
@@ -58,6 +61,8 @@ Notícias | Rede Miradas
 
     {% endif %}
 
+    </div>
+
 
     {# ================= ÚLTIMAS NOTÍCIAS + BUSCA ================= #}
     <section class="ultimas-noticias">
@@ -80,7 +85,8 @@ Notícias | Rede Miradas
 
         </div>
 
-        <div class="noticias-grid">
+        {# AJAX: id usado pela busca #}
+        <div class="noticias-grid" id="grid-noticias">
 
             {% for noticia in noticias %}
 
@@ -111,6 +117,8 @@ Notícias | Rede Miradas
 
 
     {# ================= DESTAQUES SECUNDÁRIOS ================= #}
+    <div id="area-secundarios">
+
     {% if destaques_secundarios %}
 
     <section class="destaques-secundarios">
@@ -143,13 +151,18 @@ Notícias | Rede Miradas
 
     {% endif %}
 
+    </div>
+
 
     {# ================= OUTROS POSTS + CARREGAR MAIS ================= #}
+    <div id="area-outros">
+
     {% if pagina_outros %}
 
     <section class="outros-posts"
              data-pagina-atual="{{ pagina_outros.number }}"
-             data-total-paginas="{{ pagina_outros.paginator.num_pages }}">
+             data-total-paginas="{{ pagina_outros.paginator.num_pages }}"
+             data-url-carregar="{% url 'carregar_mais_noticias' %}">
 
         <span class="deco-estrela deco-estrela-esq" aria-hidden="true"></span>
 
@@ -171,6 +184,8 @@ Notícias | Rede Miradas
 
     {% endif %}
 
+    </div>
+
     {# ================= TRIÂNGULOS (enfeite do fim da página) ================= #}
     <div class="deco-rodape" aria-hidden="true">
         <img src="{% static 'rede_miradas/img/triangulomiradas.png' %}" class="deco-triangulo deco-triangulo-esq" alt="">
@@ -179,113 +194,6 @@ Notícias | Rede Miradas
 
 </div>
 
-
-{# ================= BUSCA AUTOMÁTICA ================= #}
-<script>
-    (function () {
-        const input = document.getElementById('campo-busca');
-        if (!input) return;
-
-        const form = input.closest('form');
-        let temporizador;
-
-        input.addEventListener('input', function () {
-            clearTimeout(temporizador);
-
-            temporizador = setTimeout(function () {
-                form.submit();
-            }, 600);
-        });
-
-        // Só devolve o foco ao campo depois de uma busca,
-        // para a página não rolar até a busca quando é aberta normalmente
-        if (input.value) {
-            input.focus({ preventScroll: true });
-            const valor = input.value;
-            input.value = '';
-            input.value = valor;
-        }
-    })();
-</script>
-
-{# ================= CARREGAR MAIS ================= #}
-<script>
-    (function () {
-        const secao = document.querySelector('.outros-posts');
-        if (!secao) return;
-
-        const botao = document.getElementById('botao-carregar-mais');
-        const grid = document.getElementById('grid-outros-posts');
-        if (!botao || !grid) return;
-
-        const TEXTO_BOTAO = 'Carregar mais <span>→</span>';
-        const totalPaginas = parseInt(secao.dataset.totalPaginas, 10) || 1;
-        let paginaAtual = parseInt(secao.dataset.paginaAtual, 10) || 1;
-
-        function restaurarBotao() {
-            botao.disabled = false;
-            botao.innerHTML = TEXTO_BOTAO;
-        }
-
-        botao.addEventListener('click', function () {
-            if (botao.disabled) return;
-
-            const proximaPagina = paginaAtual + 1;
-            const busca = new URLSearchParams(window.location.search).get('q') || '';
-
-            botao.disabled = true;
-            botao.textContent = 'Carregando...';
-
-            const url = "{% url 'carregar_mais_noticias' %}?pagina=" + proximaPagina + "&q=" + encodeURIComponent(busca);
-
-            fetch(url)
-                .then(function (resposta) {
-                    if (!resposta.ok) {
-                        throw new Error('Erro ao carregar notícias');
-                    }
-                    return resposta.text();
-                })
-                .then(function (html) {
-                    if (!html.trim()) {
-                        botao.remove();
-                        return;
-                    }
-
-                    grid.insertAdjacentHTML('beforeend', html);
-                    paginaAtual = proximaPagina;
-
-                    // Chegou na última página: o botão some junto com os últimos cards
-                    if (paginaAtual >= totalPaginas) {
-                        botao.remove();
-                    } else {
-                        restaurarBotao();
-                    }
-                })
-                .catch(function () {
-                    restaurarBotao();
-                });
-        });
-    })();
-</script>
-
-{# ================= ANIMAÇÃO DO BOTÃO (igual ao Comece por aqui) ================= #}
-<script>
-    (function () {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        document.querySelectorAll('.botao-leia').forEach(function (link) {
-            link.addEventListener('click', function (e) {
-                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || link.target === '_blank') return;
-
-                e.preventDefault();
-                link.classList.add('animando');
-
-                setTimeout(function () {
-                    window.location.href = link.href;
-                }, 450);
-            });
-        });
-    })();
-</script>
+<script src="{% static 'rede_miradas/js/noticias.js' %}?v=20261210b" defer></script>
 
 {% endblock %}

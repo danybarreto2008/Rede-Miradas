@@ -465,3 +465,132 @@
         padding: 26px 16px 22px;
     }
 }
+
+
+/* ==========================================================================
+   4. ENFEITES NO ESTILO DA PÁGINA DE NOTÍCIAS
+   Estrelas azul-marinho e ícones flutuantes (lápis, livro e mão).
+   Os elementos são criados pelo trilhas.js; aqui fica só o visual.
+   Tudo é decorativo: pointer-events none e aria-hidden.
+   ========================================================================== */
+
+/* ---------- estrelas azul-marinho (as mesmas das notícias) ---------- */
+.trilhas-deco-estrela {
+    position: absolute;
+    z-index: 2;   /* acima dos triângulos (1), atrás dos cards (3) */
+    aspect-ratio: 1;
+    width: clamp(160px, 24vw, 340px);
+
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,9 61,38 92,38 67,57 77,88 50,70 23,88 33,57 8,38 39,38' fill='%23262262' stroke='%23262262' stroke-width='9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    transform: rotate(var(--rot, 0deg));
+    pointer-events: none;
+}
+
+.trilhas-deco-estrela-esq {
+    --rot: -16deg;
+    left: -9%;
+    top: 30px;
+}
+
+.trilhas-deco-estrela-dir {
+    --rot: 18deg;
+    right: -10%;
+    top: 46%;
+    width: clamp(140px, 20vw, 290px);
+}
+
+/* ---------- ícones flutuantes (os mesmos das notícias) ---------- */
+.trilhas-deco-icone {
+    position: absolute;
+    z-index: 2;   /* no hero: acima do brilho e atrás do texto (3) */
+    width: clamp(56px, 8vw, 120px);
+    isolation: isolate;
+    pointer-events: none;
+}
+
+.trilhas-deco-icone img {
+    display: block;
+    width: 100%;
+    animation: trilhasFlutuar var(--tempo, 5.5s) ease-in-out var(--atraso, 0s) infinite;
+}
+
+/* luz suave atrás do ícone */
+.trilhas-deco-icone::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    z-index: -1;
+    background: radial-gradient(
+        closest-side,
+        rgba(190, 175, 255, 0.50) 0%,
+        rgba(190, 175, 255, 0.38) 20%,
+        rgba(190, 175, 255, 0.22) 40%,
+        rgba(190, 175, 255, 0.10) 60%,
+        rgba(190, 175, 255, 0.03) 80%,
+        rgba(190, 175, 255, 0) 100%
+    );
+}
+
+/* hero: cantos opostos aos triângulos (que ficam no alto à direita e embaixo à esquerda) */
+.trilhas-hero .trilhas-deco-lapis {
+    left: clamp(14px, 7vw, 120px);
+    top: clamp(28px, 12%, 90px);
+    --tempo: 6.2s;
+    --atraso: 0.4s;
+}
+
+.trilhas-hero .trilhas-deco-livro {
+    right: clamp(14px, 7vw, 120px);
+    bottom: clamp(28px, 12%, 90px);
+    --tempo: 5.5s;
+}
+
+/* mão: só em telas largas, onde sobra espaço ao lado dos cards */
+.trilhas-deco-lateral {
+    display: none;
+}
+
+.trilhas-cards-section .trilhas-deco-mao {
+    left: clamp(10px, 2.5vw, 50px);
+    top: 58%;
+    --tempo: 5s;
+}
+
+@keyframes trilhasFlutuar {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-14px) rotate(4deg); }
+}
+
+@media (min-width: 1400px) {
+    .trilhas-deco-lateral {
+        display: block;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .trilhas-deco-estrela-esq {
+        left: -24%;
+    }
+
+    .trilhas-deco-estrela-dir {
+        right: -24%;
+    }
+
+    /* no celular os ícones do hero ficam bem nos cantos, longe do título */
+    .trilhas-hero .trilhas-deco-lapis {
+        left: 10px;
+        top: 18px;
+    }
+
+    .trilhas-hero .trilhas-deco-livro {
+        right: 10px;
+        bottom: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trilhas-deco-icone img {
+        animation: none;
+    }
+}

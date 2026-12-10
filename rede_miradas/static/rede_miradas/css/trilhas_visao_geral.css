@@ -134,13 +134,37 @@
     border: 1px solid rgba(124, 58, 237, 0.45) !important;
     border-radius: 18px !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(124, 58, 237, 0.2);
-    backdrop-filter: blur(14px);
+    /* 10px era o valor que estava no style="" do HTML e era o que aparecia na tela */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .trilha-retomada-banner:hover {
     transform: translateY(-2px);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 25px rgba(34, 211, 238, 0.3);
+}
+
+/* Estilos que antes ficavam no style="" do HTML do banner */
+.trilha-retomada-banner .retomada-icone {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    background: rgba(124, 58, 237, 0.3);
+}
+
+.trilha-retomada-banner .retomada-icone-play {
+    color: #22d3ee;
+}
+
+.trilha-retomada-banner .retomada-badge {
+    background: #7c3aed;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+}
+
+.trilha-retomada-banner .btn-retomada-cta {
+    background: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%);
 }
 
 /* Grid de Cards das Trilhas */
@@ -450,5 +474,107 @@
         justify-content: center;
         padding-top: 0.55rem !important;
         padding-bottom: 0.55rem !important;
+    }
+}
+
+
+/* ==========================================================================
+   ENFEITES NO ESTILO DA PÁGINA DE NOTÍCIAS
+   Estrelas azul-marinho e lápis flutuante. Tudo é decorativo
+   (pointer-events none e aria-hidden no HTML).
+   As estrelas ficam atrás dos cards; o lápis fica ao lado do título.
+   ========================================================================== */
+
+/* cria uma camada própria para os enfeites ficarem atrás dos cards */
+.trilhas-main-content {
+    position: relative;
+    isolation: isolate;
+}
+
+/* ---------- estrelas azul-marinho (as mesmas das notícias) ---------- */
+.trilhas-deco-estrela {
+    position: absolute;
+    z-index: -1;
+    aspect-ratio: 1;
+    width: clamp(150px, 22vw, 320px);
+
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,9 61,38 92,38 67,57 77,88 50,70 23,88 33,57 8,38 39,38' fill='%23262262' stroke='%23262262' stroke-width='9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    transform: rotate(var(--rot, 0deg));
+    pointer-events: none;
+}
+
+.trilhas-main-content .trilhas-deco-estrela-dir {
+    --rot: 18deg;
+    right: -8%;
+    top: -60px;
+}
+
+/* fica dentro da área do conteúdo (sem passar do fim da página) */
+.trilhas-main-content .trilhas-deco-estrela-esq {
+    --rot: -16deg;
+    left: -6%;
+    bottom: 40px;
+    width: clamp(130px, 18vw, 260px);
+}
+
+/* ---------- lápis flutuante (o mesmo das notícias) ---------- */
+.trilhas-deco-icone {
+    position: absolute;
+    z-index: 1;
+    width: clamp(64px, 6vw, 90px);
+    isolation: isolate;
+    pointer-events: none;
+}
+
+.trilhas-deco-icone img {
+    display: block;
+    width: 100%;
+    animation: trilhasFlutuar var(--tempo, 5.5s) ease-in-out var(--atraso, 0s) infinite;
+}
+
+/* luz suave atrás do ícone */
+.trilhas-deco-icone::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    z-index: -1;
+    background: radial-gradient(
+        closest-side,
+        rgba(190, 175, 255, 0.50) 0%,
+        rgba(190, 175, 255, 0.38) 20%,
+        rgba(190, 175, 255, 0.22) 40%,
+        rgba(190, 175, 255, 0.10) 60%,
+        rgba(190, 175, 255, 0.03) 80%,
+        rgba(190, 175, 255, 0) 100%
+    );
+}
+
+.trilhas-main-content > .trilhas-deco-lapis {
+    right: clamp(16px, 4vw, 56px);
+    top: 12px;
+    --tempo: 6.2s;
+    --atraso: 0.4s;
+}
+
+@keyframes trilhasFlutuar {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-14px) rotate(4deg); }
+}
+
+/* o lápis só aparece em telas largas, onde sobra espaço ao lado do título */
+.trilhas-deco-lateral {
+    display: none;
+}
+
+@media (min-width: 1200px) {
+    .trilhas-deco-lateral {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trilhas-deco-icone img {
+        animation: none;
     }
 }

@@ -4,10 +4,12 @@
 {% block titulo %}{{ trilha.titulo }} | Rede Miradas{% endblock %}
 
 {% block conteudo %}
-<link rel="stylesheet" href="{% static 'rede_miradas/css/trilha_detalhe.css' %}?v=20261123_resp_v1">
+<link rel="stylesheet" href="{% static 'rede_miradas/css/trilha_detalhe.css' %}?v=20261210_deco_v1">
 
 <div class="trilha-detalhe-page"
-    style="--trilha-sidebar-bg: {{ trilha.cor_sidebar|default:'#8f3d4e' }}; --trilha-sidebar-top: {{ trilha.cor_sidebar_topo|default:'#ba586c' }};">
+    style="--trilha-sidebar-bg: {{ trilha.cor_sidebar|default:'#8f3d4e' }}; --trilha-sidebar-top: {{ trilha.cor_sidebar_topo|default:'#ba586c' }};"
+    data-slug="{{ trilha.slug }}"
+    {% if user.is_authenticated %}data-url-progresso="{% url 'salvar_progresso_trilha' %}"{% endif %}>
 
     <aside class="trilha-sidebar" aria-label="Navegação das Unidades">
 
@@ -48,11 +50,20 @@
 
 
     <main class="trilha-main-content">
+
+        {# Enfeites no estilo da página de notícias (só decoração) #}
+        <span class="trilhas-deco-estrela trilhas-deco-estrela-dir" aria-hidden="true"></span>
+        <span class="trilhas-deco-estrela trilhas-deco-estrela-esq" aria-hidden="true"></span>
+
         <header class="trilha-main-header">
             <div class="trilha-header-glow" aria-hidden="true"></div>
             <h1 class="trilha-main-title">
                 {{ trilha.titulo_detalhe|default:trilha.titulo|upper }}
             </h1>
+
+            <span class="trilhas-deco-icone trilhas-deco-lateral trilhas-deco-lapis" aria-hidden="true">
+                <img src="{% static 'rede_miradas/img/icone-roteiro.png' %}?v=5" alt="">
+            </span>
         </header>
         <div class="trilha-units-container">
 
@@ -61,7 +72,7 @@
             <article class="trilha-unit-card" id="unidade-{{ un.numero }}">
                 <div class="unit-card-header">
                     <h2 class="unit-card-title">
-                        <i class="bi bi-bookmark-fill text-danger me-2" style="font-size: 1.1rem;"></i>
+                        <i class="bi bi-bookmark-fill text-danger me-2"></i>
                         Unidade {{ un.numero }}: {{ un.titulo }}
                     </h2>
                 </div>
@@ -126,80 +137,6 @@
 
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const slug = "{{ trilha.slug }}";
-        const unitCards = document.querySelectorAll('.trilha-unit-card');
-        const navLinks = document.querySelectorAll('.trilha-sidebar-unit-item');
-
-        function reportarProgresso(unidadeNumero) {
-            {% if user.is_authenticated %}
-            if (!slug || !unidadeNumero) return;
-            fetch("{% url 'salvar_progresso_trilha' %}?slug=" + encodeURIComponent(slug) + "&unidade=" + encodeURIComponent(unidadeNumero));
-            {% endif %}
-        }
-        const params = new URLSearchParams(window.location.search);
-        const paramUnidade = params.get('unidade');
-        if (paramUnidade) {
-            reportarProgresso(paramUnidade);
-            const alvo = document.querySelector('#unidade-' + paramUnidade);
-            if (alvo) {
-                setTimeout(function () {
-                    alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 100);
-            }
-        } else if (window.location.hash && window.location.hash.startsWith('#unidade-')) {
-            const num = window.location.hash.replace('#unidade-', '');
-            reportarProgresso(num);
-        }
-
-        if (unitCards.length && navLinks.length) {
-            let ultimoNumeroReportado = null;
-            let timerScroll = null;
-
-            window.addEventListener('scroll', function () {
-                let current = '';
-                unitCards.forEach(card => {
-                    const cardTop = card.offsetTop - 150;
-                    if (window.pageYOffset >= cardTop) {
-                        current = card.getAttribute('id');
-                    }
-                });
-
-                if (current) {
-                    navLinks.forEach(link => {
-                        link.classList.remove('active');
-                        if (link.getAttribute('href') === '#' + current) {
-                            link.classList.add('active');
-                        }
-                    });
-
-                    const num = current.replace('unidade-', '');
-                    if (num && num !== ultimoNumeroReportado) {
-                        ultimoNumeroReportado = num;
-                        clearTimeout(timerScroll);
-                        timerScroll = setTimeout(function () {
-                            reportarProgresso(num);
-                        }, 500);
-                    }
-                }
-            });
-        }
-        navLinks.forEach(link => {
-            link.addEventListener('click', function (e) {
-                const targetId = this.getAttribute('href');
-                if (targetId && targetId.startsWith('#')) {
-                    const targetElement = document.querySelector(targetId);
-                    if (targetElement) {
-                        e.preventDefault();
-                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        const num = targetId.replace('#unidade-', '');
-                        reportarProgresso(num);
-                    }
-                }
-            });
-        });
-    });
-</script>
+<script src="{% static 'rede_miradas/js/trilha_detalhe.js' %}?v=20261210" defer></script>
 
 {% endblock %}
