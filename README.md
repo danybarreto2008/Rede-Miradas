@@ -40,7 +40,7 @@ A plataforma disponibiliza **trilhas de aprendizagem, conteúdos sobre produçã
 
 ---
 
-## 📋 Manual Técnico — Pré-requisitos
+## Manual Técnico — Pré-requisitos
 
 Para executar o projeto em uma instalação limpa, certifique-se de possuir:
 - [Python 3.12+](https://www.python.org/) *(obrigatório para o Django 6.1)*
@@ -75,7 +75,6 @@ source venv/bin/activate
 ```bash
 pip install -r requirements.txt
 ```
-*(Caso queira rodar localmente com **MySQL** em vez de SQLite, instale também o driver `pip install mysqlclient` ou use `pip install -r requirements-prod.txt`.)*
 
 ### 4. Configurar as variáveis de ambiente (`.env`)
 Crie um arquivo `.env` na raiz do projeto a partir do modelo `.env.example`:
@@ -96,22 +95,9 @@ SECRET_KEY=gere-uma-chave-secreta-aleatoria-aqui
 DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 ```
-
-> **Opcional — Usando MySQL em vez de SQLite:**  
-> Crie o banco no MySQL:
-> ```sql
-> CREATE DATABASE rede_miradas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-> ```
-> E adicione no `.env` (`localhost:3306`):
-> ```env
-> DB_ENGINE=mysql
-> DB_NAME=rede_miradas
-> DB_USER=root
-> DB_PASSWORD=sua_senha
-> ```
 >
 > **Opcional — E-mail e Login Social (SUAP / Google):**  
-> Sem preencher `EMAIL_HOST_PASSWORD`, os e-mails são exibidos apenas no terminal (modo desenvolvimento). As chaves `SUAP_CLIENT_ID` / `SUAP_CLIENT_SECRET` e `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` só são necessárias se você for testar o login via OAuth; o login por e-mail/senha e o painel admin funcionam sem elas.
+> As chaves `SUAP_CLIENT_ID` / `SUAP_CLIENT_SECRET` e `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` só são necessárias se você for testar o login via OAuth; o login por e-mail/senha e o painel admin funcionam sem elas.
 
 ### 5. Executar as migrações do banco de dados
 ```bash
@@ -143,7 +129,7 @@ Acesse no navegador:
 
 ---
 
-## 📁 Estrutura de Pastas e Documentação
+## Estrutura de Pastas e Documentação
 
 ```text
 Rede-Miradas/
