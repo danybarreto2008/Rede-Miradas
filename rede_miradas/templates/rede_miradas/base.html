@@ -194,7 +194,8 @@
                 var y = footer.getBoundingClientRect().top - 2;
 
                 var corEncontrada = null;
-                var elementos = [main].concat(Array.prototype.slice.call(main.querySelectorAll('*')));
+                var candidatos = main.querySelectorAll('section, article, [class*="-pagina"], [class*="-page"]');
+                var elementos = [main].concat(Array.prototype.slice.call(candidatos));
 
                 elementos.forEach(function (el) {
                     var r = el.getBoundingClientRect();
@@ -293,6 +294,7 @@
             });
 
             window.addEventListener('resize', posicionarInicialmente);
+            window.addEventListener('pageshow', posicionarInicialmente);
         });
     </script>
 
@@ -514,18 +516,19 @@
             <div class="footer-coluna">
                 <h3>Miradas</h3>
 
-                <a href="#">Curtas</a>
-                <a href="#">Edições anteriores</a>
-                <a href="#">Regulamento</a>
+                <a href="{% url 'home' %}">Comece por aqui</a>
+                <a href="{% url 'home' %}#curtas">Curtas em destaque</a>
+                <a href="{% url 'inicial_trilhas' %}">Trilhas de Aprendizagem</a>
+                <a href="{% url 'noticias' %}">Notícias</a>
             </div>
 
             <!-- PARTICIPAÇÃO -->
             <div class="footer-coluna">
                 <h3>Participação</h3>
 
-                <a href="#">Júri Popular</a>
-                <a href="#">Resultados</a>
+                <a href="{% url 'votacao' %}">Júri Popular</a>
                 <a href="{% url 'account_login' %}">Entrar</a>
+                <a href="{% url 'account_signup' %}">Cadastrar-se</a>
             </div>
 
             <!-- INSTITUCIONAL -->
@@ -533,8 +536,7 @@
                 <h3>Institucional</h3>
 
                 <a href="{% url 'como_tudo_comecou' %}">Sobre o projeto</a>
-                <a href="#">IFRN</a>
-                <a href="#">Contato</a>
+                <a href="https://portal.ifrn.edu.br/campus/saopaulodopotengi/" target="_blank" rel="noopener noreferrer">IFRN Campus SPP</a>
 
                 <a href="{% url 'login_superadmin' %}" class="opacity-75">
                     <i class="bi bi-shield-lock"></i> Acesso Administrativo

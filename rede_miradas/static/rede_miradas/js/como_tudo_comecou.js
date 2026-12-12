@@ -1,16 +1,5 @@
-/* =====================================================
-   PÁGINA "COMO TUDO COMEÇOU" — scripts
-   Mesmas animações da home: aparecer ao rolar (uma vez só)
-   e botão com a camada branca abrindo do centro.
-   ===================================================== */
-
-
 /* ---------- Animações ao rolar a página ---------- */
 
-/*
-   Esconde o elemento (classe "anim-pronto") e, quando ele aparece na
-   tela, adiciona "visivel" (o CSS faz a animação). Acontece UMA vez só.
-*/
 function animarAoRolar(elemento, margemInferior) {
 
     if (!elemento || !('IntersectionObserver' in window)) {

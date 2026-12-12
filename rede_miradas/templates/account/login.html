@@ -486,6 +486,18 @@
 
         }
 
+        /* Destrava os botões se o usuário voltar pelo botão "Voltar" do navegador */
+        window.addEventListener("pageshow", function () {
+            enviandoLogin = false;
+            redirecionandoSocial = false;
+            if (botaoAcessar) {
+                botaoAcessar.classList.remove("animando");
+            }
+            botoesSocial.forEach(function (botao) {
+                botao.classList.remove("animando");
+            });
+        });
+
     </script>
 
 </body>

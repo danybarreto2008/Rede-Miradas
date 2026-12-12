@@ -503,6 +503,8 @@ body.admin-body {
     border: 1px solid var(--adm-border);
     color: #cbd5e1;
     font-size: 14px;
+    padding: 0;
+    cursor: pointer;
     text-decoration: none;
     transition: all 0.2s ease;
 }

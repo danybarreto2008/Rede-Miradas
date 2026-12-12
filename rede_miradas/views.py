@@ -3,11 +3,12 @@ from operator import or_
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import EmptyPage, Paginator
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Prefetch, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.db import IntegrityError, transaction
 
@@ -449,7 +450,7 @@ def pagina_noticias(request):
                 ],
             )
         )
-        if not disponiveis.exists():
+        if not disponiveis.exists() and request.headers.get("X-Requested-With") != "XMLHttpRequest":
             messages.info(
                 request, f"Nenhuma notícia encontrada para a busca '{busca}'."
             )
@@ -522,7 +523,7 @@ def carregar_mais_noticias(request):
 
     try:
         pagina = paginator.page(numero_pagina)
-    except EmptyPage:
+    except (EmptyPage, PageNotAnInteger):
         return HttpResponse()
 
     return render(
@@ -732,9 +733,13 @@ def trilha_detalhe(request, slug=None):
 def salvar_progresso_trilha(request):
     if not (hasattr(request, "user") and request.user.is_authenticated):
         return HttpResponse(status=204)
-    slug = request.GET.get("slug") or request.POST.get("slug")
+    slug = (request.GET.get("slug") or request.POST.get("slug") or "").strip()
     unidade = request.GET.get("unidade") or request.POST.get("unidade")
     if slug and unidade and str(unidade).isdigit():
+        trilha = TrilhasCard.objects.filter(slug=slug, ativo=True).first()
+        if not trilha:
+            return HttpResponse(status=400)
+
         unidade_num = int(unidade)
         progresso_trilhas = request.session.get("progresso_trilhas", {})
         progresso_trilhas[slug] = unidade_num
@@ -744,15 +749,13 @@ def salvar_progresso_trilha(request):
         if ultima and ultima.get("slug") == slug:
             ultima["unidade_atual"] = unidade_num
             ultima["url"] = f"/trilhas/{slug}/?unidade={unidade_num}#unidade-{unidade_num}"
-            trilha = TrilhasCard.objects.filter(slug=slug).first()
-            if trilha:
-                subtopicos = list(trilha.subtopicos.filter(ativo=True).order_by("ordem"))
-                if 1 <= unidade_num <= len(subtopicos):
-                    ultima["subtopico_titulo"] = subtopicos[unidade_num - 1].titulo
-                else:
-                    un = trilha.unidades.filter(numero=unidade_num).first()
-                    if un:
-                        ultima["subtopico_titulo"] = un.titulo
+            subtopicos = list(trilha.subtopicos.filter(ativo=True).order_by("ordem"))
+            if 1 <= unidade_num <= len(subtopicos):
+                ultima["subtopico_titulo"] = subtopicos[unidade_num - 1].titulo
+            else:
+                un = trilha.unidades.filter(numero=unidade_num).first()
+                if un:
+                    ultima["subtopico_titulo"] = un.titulo
             request.session["ultima_trilha"] = ultima
 
         request.session.modified = True
@@ -760,6 +763,8 @@ def salvar_progresso_trilha(request):
     return HttpResponse(status=400)
 
 
+@login_required
+@require_POST
 def limpar_historico_trilhas(request):
     request.session.pop("historico_trilhas", None)
     request.session.pop("ultima_trilha", None)
@@ -768,7 +773,12 @@ def limpar_historico_trilhas(request):
     messages.info(
         request, "Seu histórico de navegação nas trilhas foi limpo com sucesso."
     )
-    return redirect(request.META.get("HTTP_REFERER", "trilhas_visao_geral"))
+    referer = request.META.get("HTTP_REFERER", "")
+    if referer and url_has_allowed_host_and_scheme(
+        referer, allowed_hosts={request.get_host()}
+    ):
+        return redirect(referer)
+    return redirect("painel_aluno")
 
 
 def trilha_inscricao_equipes(request):

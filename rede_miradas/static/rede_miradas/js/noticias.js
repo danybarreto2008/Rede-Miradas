@@ -10,8 +10,10 @@
         const termo = input.value;
         const url = window.location.pathname + '?q=' + encodeURIComponent(termo);
 
-        // 1. Pede a página ao Django, sem recarregar
-        fetch(url)
+        // 1. Pede a página ao Django, sem recarregar (X-Requested-With evita avisos acumulados na sessão)
+        fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
             .then(function (resposta) {
                 if (!resposta.ok) throw new Error('Erro na busca');
                 return resposta.text();
@@ -23,9 +25,13 @@
                 // 2. Transforma o texto recebido em HTML
                 const novaPagina = new DOMParser().parseFromString(html, 'text/html');
 
-                // 3. Troca só as áreas de resultado
+                // 3. Troca só as áreas de resultado (checa se existem antes para não quebrar)
                 ['area-destaque', 'grid-noticias', 'area-secundarios', 'area-outros'].forEach(function (id) {
-                    document.getElementById(id).innerHTML = novaPagina.getElementById(id).innerHTML;
+                    const atual = document.getElementById(id);
+                    const novo = novaPagina.getElementById(id);
+                    if (atual && novo) {
+                        atual.innerHTML = novo.innerHTML;
+                    }
                 });
 
                 // 4. Atualiza o endereço (o "Carregar mais" usa o ?q=)
@@ -108,5 +114,11 @@
         setTimeout(function () {
             window.location.href = link.href;
         }, 450);
+    });
+
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('.botao-leia.animando').forEach(function (link) {
+            link.classList.remove('animando');
+        });
     });
 })();

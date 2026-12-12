@@ -246,3 +246,111 @@ class AutenticacaoEmailSegurancaTests(TestCase):
 
         atacante.refresh_from_db()
         self.assertFalse(atacante.has_usable_password())
+
+
+class EstabilidadeESegurancaGeralTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="admin_teste",
+            email="admin_teste@miradas.com",
+            password="AdminForte2026!",
+        )
+        self.client = Client()
+
+    def test_carregar_mais_noticias_pagina_invalida_nao_da_erro_500(self):
+        resp = self.client.get("/noticias/carregar-mais/?pagina=abc")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.content, b"")
+
+    def test_busca_ajax_noticias_nao_acumula_mensagens_na_sessao(self):
+        resp = self.client.get(
+            "/noticias/?q=termo_inexistente_xyz",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(resp.status_code, 200)
+        mensagens = [str(m) for m in get_messages(resp.wsgi_request)]
+        self.assertEqual(mensagens, [])
+        self.assertIn("Nenhuma notícia encontrada", resp.content.decode("utf-8"))
+
+    def test_admin_filtros_trilhas_parametro_invalido_nao_da_erro_500(self):
+        self.client.force_login(self.admin)
+        for url in [
+            "/painel/admin/trilhas/unidades/?trilha=abc",
+            "/painel/admin/trilhas/topicos/?unidade=abc",
+            "/painel/admin/trilhas/subtopicos/?trilha=abc",
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+
+    def test_gerar_slug_unico_evita_duplicidade_e_slug_vazio(self):
+        from .admin_views import _gerar_slug_unico
+        from .models import TrilhasCard
+
+        t1 = TrilhasCard.objects.create(
+            tag="Roteiro",
+            slug="roteiro",
+            titulo="Roteiro",
+            descricao="Desc",
+        )
+        self.assertEqual(_gerar_slug_unico(TrilhasCard, "Roteiro"), "roteiro-2")
+        self.assertEqual(
+            _gerar_slug_unico(TrilhasCard, "Roteiro", ignorar_id=t1.id),
+            "roteiro",
+        )
+        self.assertEqual(_gerar_slug_unico(TrilhasCard, "🎬🎬"), "item")
+
+    def test_toggles_admin_e_limpar_historico_exigem_post_e_previne_open_redirect(self):
+        from .models import BlocoApresentacao
+
+        bloco = BlocoApresentacao.objects.create(emoji="🎬", texto="Teste", ativo=True)
+        self.client.force_login(self.admin)
+
+        # GET no toggle deve ser bloqueado (405) sem alterar estado
+        resp_get = self.client.get(reverse("admin_bloco_toggle", args=[bloco.id]))
+        self.assertEqual(resp_get.status_code, 405)
+        bloco.refresh_from_db()
+        self.assertTrue(bloco.ativo)
+
+        # POST alterna normalmente
+        resp_post = self.client.post(reverse("admin_bloco_toggle", args=[bloco.id]))
+        self.assertEqual(resp_post.status_code, 302)
+        bloco.refresh_from_db()
+        self.assertFalse(bloco.ativo)
+
+        # limpar_historico_trilhas exige POST e ignora HTTP_REFERER externo
+        resp_limpar_get = self.client.get(reverse("limpar_historico_trilhas"))
+        self.assertEqual(resp_limpar_get.status_code, 405)
+
+        resp_limpar_post = self.client.post(
+            reverse("limpar_historico_trilhas"),
+            HTTP_REFERER="https://site-malicioso.exemplo/",
+        )
+        self.assertEqual(resp_limpar_post.status_code, 302)
+        self.assertEqual(resp_limpar_post["Location"], reverse("painel_aluno"))
+
+    def test_salvar_progresso_trilha_valida_slug_real(self):
+        from .models import TrilhasCard
+
+        TrilhasCard.objects.create(
+            tag="Roteiro",
+            slug="roteiro-valido",
+            titulo="Roteiro",
+            descricao="Desc",
+            ativo=True,
+        )
+        self.client.force_login(self.admin)
+
+        resp_falso = self.client.get("/trilhas/salvar-progresso/?slug=inexistente&unidade=1")
+        self.assertEqual(resp_falso.status_code, 400)
+
+        resp_ok = self.client.get("/trilhas/salvar-progresso/?slug=roteiro-valido&unidade=2")
+        self.assertEqual(resp_ok.status_code, 204)
+
+    def test_perfil_form_valida_link_rede_social(self):
+        from .forms import _montar_link_rede
+        from django import forms as django_forms
+
+        self.assertEqual(_montar_link_rede("@maria", "instagram.com"), "https://instagram.com/maria")
+        with self.assertRaises(django_forms.ValidationError):
+            _montar_link_rede("usuario com espaco", "instagram.com")
+

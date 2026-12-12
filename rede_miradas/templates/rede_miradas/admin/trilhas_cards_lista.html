@@ -91,9 +91,12 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
-                            <a href="{% url 'admin_trilha_card_toggle' card.id %}" class="btn-adm-action {% if card.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="Alternar ativo/inativo">
-                                <i class="bi {% if card.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
-                            </a>
+                            <form method="post" action="{% url 'admin_trilha_card_toggle' card.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-adm-action {% if card.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="Alternar ativo/inativo">
+                                    <i class="bi {% if card.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
+                                </button>
+                            </form>
                             <a href="{% url 'admin_trilha_card_editar' card.id %}" class="btn-adm-action edit" title="Editar Trilha"><i class="bi bi-pencil"></i></a>
                             <a href="{% url 'admin_trilha_card_excluir' card.id %}" class="btn-adm-action delete" title="Excluir"><i class="bi bi-trash3"></i></a>
                         </div>

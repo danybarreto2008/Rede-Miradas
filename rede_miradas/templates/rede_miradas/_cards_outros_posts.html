@@ -3,7 +3,9 @@
     <a href="{% url 'noticia_detalhe' noticia.slug %}" class="card-outro-post">
 
         <div class="card-outro-imagem">
-            <img src="{{ noticia.imagem.url }}" alt="{{ noticia.titulo }}">
+            {% if noticia.imagem %}
+                <img src="{{ noticia.imagem.url }}" alt="{{ noticia.titulo }}">
+            {% endif %}
         </div>
 
         <div class="card-outro-info">

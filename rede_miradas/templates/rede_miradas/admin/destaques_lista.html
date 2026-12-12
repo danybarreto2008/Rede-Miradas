@@ -86,9 +86,12 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
-                            <a href="{% url 'admin_destaque_toggle' d.id %}" class="btn-adm-action {% if d.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="{% if d.ativo %}Desativar{% else %}Ativar{% endif %}">
-                                <i class="bi {% if d.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
-                            </a>
+                            <form method="post" action="{% url 'admin_destaque_toggle' d.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-adm-action {% if d.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="{% if d.ativo %}Desativar{% else %}Ativar{% endif %}">
+                                    <i class="bi {% if d.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
+                                </button>
+                            </form>
                             <a href="{% url 'admin_destaque_editar' d.id %}" class="btn-adm-action edit" title="Editar Destaque">
                                 <i class="bi bi-pencil"></i>
                             </a>

@@ -77,9 +77,12 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
-                            <a href="{% url 'admin_curta_home_toggle' c.id %}" class="btn-adm-action {% if c.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="{% if c.ativo %}Desativar{% else %}Ativar{% endif %}">
-                                <i class="bi {% if c.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
-                            </a>
+                            <form method="post" action="{% url 'admin_curta_home_toggle' c.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-adm-action {% if c.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="{% if c.ativo %}Desativar{% else %}Ativar{% endif %}">
+                                    <i class="bi {% if c.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
+                                </button>
+                            </form>
                             <a href="{% url 'admin_curta_home_editar' c.id %}" class="btn-adm-action edit" title="Editar"><i class="bi bi-pencil"></i></a>
                             <a href="{% url 'admin_curta_home_excluir' c.id %}" class="btn-adm-action delete" title="Excluir"><i class="bi bi-trash3"></i></a>
                         </div>

@@ -577,6 +577,10 @@
                 formulario.submit();
             }, 450);
         });
+
+        window.addEventListener('pageshow', function () {
+            salvar.classList.remove('animando');
+        });
     }
 
 })();

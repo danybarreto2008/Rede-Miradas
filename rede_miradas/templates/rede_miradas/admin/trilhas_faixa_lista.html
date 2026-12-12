@@ -54,9 +54,12 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
-                            <a href="{% url 'admin_trilhas_faixa_toggle' item.id %}" class="btn-adm-action {% if item.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="Alternar status">
-                                <i class="bi {% if item.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
-                            </a>
+                            <form method="post" action="{% url 'admin_trilhas_faixa_toggle' item.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-adm-action {% if item.ativo %}toggle-on{% else %}toggle-off{% endif %}" title="Alternar status">
+                                    <i class="bi {% if item.ativo %}bi-toggle-on fs-5{% else %}bi-toggle-off fs-5{% endif %}"></i>
+                                </button>
+                            </form>
                             <a href="{% url 'admin_trilhas_faixa_editar' item.id %}" class="btn-adm-action edit" title="Editar"><i class="bi bi-pencil"></i></a>
                             <a href="{% url 'admin_trilhas_faixa_excluir' item.id %}" class="btn-adm-action delete" title="Excluir"><i class="bi bi-trash3"></i></a>
                         </div>

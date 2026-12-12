@@ -1,4 +1,6 @@
 # ruff: noqa: RUF012
+from django.core.validators import URLValidator
+from django.core.exceptions import ValidationError
 from django import forms
 from django.forms import inlineformset_factory
 
@@ -35,12 +37,20 @@ def _montar_link_rede(valor, base):
         return ""
 
     if valor.startswith(("http://", "https://")):
-        return valor
+        url_final = valor
+    elif "." in valor and "/" in valor:
+        url_final = f"https://{valor}"
+    else:
+        url_final = f"https://{base}/{valor.lstrip('@')}"
 
-    if "." in valor and "/" in valor:
-        return f"https://{valor}"
+    try:
+        URLValidator()(url_final)
+    except ValidationError:
+        raise forms.ValidationError(
+            "Informe um usuário (ex: @seuperfil) ou um link válido."
+        )
 
-    return f"https://{base}/{valor.lstrip('@')}"
+    return url_final
 
 
 class PerfilForm(forms.ModelForm):

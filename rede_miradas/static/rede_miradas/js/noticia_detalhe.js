@@ -1,10 +1,3 @@
-/* =========================================================
-   DETALHE DA NOTÍCIA
-   Arquivo: static/rede_miradas/js/noticia_detalhe.js
-   Carregado no fim do template com "defer", então o HTML
-   já existe quando este código roda.
-   ========================================================= */
-
 
 /* ================= MENU LATERAL (índice automático) ================= */
 (function () {
@@ -20,7 +13,7 @@
         return;
     }
 
-    // Gera um id único (slug) para cada título e monta os links do menu
+    // Gera um id único para cada título e monta os links do menu
     titulos.forEach(function (titulo, index) {
         if (!titulo.id) {
             const slug = titulo.textContent
@@ -90,6 +83,12 @@
             setTimeout(function () {
                 window.location.href = link.href;
             }, 450);
+        });
+    });
+
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('.botao-leia.animando').forEach(function (link) {
+            link.classList.remove('animando');
         });
     });
 })();

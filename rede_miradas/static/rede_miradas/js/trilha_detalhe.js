@@ -1,14 +1,3 @@
-/* =========================================================
-   DETALHE DA TRILHA
-   Arquivo: static/rede_miradas/js/trilha_detalhe.js
-   Carregado no fim do template com "defer", então o HTML
-   já existe quando este código roda.
-
-   Os dados que antes vinham de tags do Django dentro do
-   <script> agora ficam em atributos da div .trilha-detalhe-page:
-   - data-slug            → slug da trilha
-   - data-url-progresso   → só existe quando o usuário está logado
-   ========================================================= */
 
 (function () {
     const pagina = document.querySelector('.trilha-detalhe-page');
@@ -37,25 +26,29 @@
     }
 
     // AJAX: salva o progresso sem recarregar (só para quem está logado)
-    function reportarProgresso(unidadeNumero) {
-        if (!urlProgresso || !slug || !unidadeNumero) return;
+    function reportarProgresso(unidadeNumero, exibirAviso) {
+        if (!urlProgresso || !slug || !unidadeNumero || !/^\d+$/.test(String(unidadeNumero))) return;
 
         fetch(urlProgresso + '?slug=' + encodeURIComponent(slug) + '&unidade=' + encodeURIComponent(unidadeNumero))
             .then(function (resposta) {
                 if (!resposta.ok) throw new Error('Erro ao salvar');
-                mostrarAviso('Progresso salvo ✓');
+                if (exibirAviso) {
+                    mostrarAviso('Progresso salvo ✓');
+                }
             })
             .catch(function () {
-                mostrarAviso('Não foi possível salvar o progresso');
+                if (exibirAviso) {
+                    mostrarAviso('Não foi possível salvar o progresso');
+                }
             });
     }
 
     const params = new URLSearchParams(window.location.search);
     const paramUnidade = params.get('unidade');
 
-    if (paramUnidade) {
-        reportarProgresso(paramUnidade);
-        const alvo = document.querySelector('#unidade-' + paramUnidade);
+    if (paramUnidade && /^\d+$/.test(paramUnidade)) {
+        reportarProgresso(paramUnidade, false);
+        const alvo = document.getElementById('unidade-' + paramUnidade);
         if (alvo) {
             setTimeout(function () {
                 alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -63,7 +56,9 @@
         }
     } else if (window.location.hash && window.location.hash.startsWith('#unidade-')) {
         const num = window.location.hash.replace('#unidade-', '');
-        reportarProgresso(num);
+        if (/^\d+$/.test(num)) {
+            reportarProgresso(num, false);
+        }
     }
 
     // Destaca na barra lateral a unidade que está na tela
@@ -93,7 +88,7 @@
                     ultimoNumeroReportado = num;
                     clearTimeout(timerScroll);
                     timerScroll = setTimeout(function () {
-                        reportarProgresso(num);
+                        reportarProgresso(num, true);
                     }, 500);
                 }
             }
@@ -105,12 +100,12 @@
         link.addEventListener('click', function (e) {
             const targetId = this.getAttribute('href');
             if (targetId && targetId.startsWith('#')) {
-                const targetElement = document.querySelector(targetId);
+                const targetElement = document.getElementById(targetId.slice(1));
                 if (targetElement) {
                     e.preventDefault();
                     targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     const num = targetId.replace('#unidade-', '');
-                    reportarProgresso(num);
+                    reportarProgresso(num, true);
                 }
             }
         });

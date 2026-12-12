@@ -107,7 +107,11 @@ Notícias | Rede Miradas
 
             {% empty %}
 
-                <p class="nenhuma-noticia">Nenhuma notícia publicada no momento.</p>
+                {% if busca %}
+                    <p class="nenhuma-noticia">Nenhuma notícia encontrada para "{{ busca }}".</p>
+                {% else %}
+                    <p class="nenhuma-noticia">Nenhuma notícia publicada no momento.</p>
+                {% endif %}
 
             {% endfor %}
 
@@ -194,6 +198,6 @@ Notícias | Rede Miradas
 
 </div>
 
-<script src="{% static 'rede_miradas/js/noticias.js' %}?v=20261210b" defer></script>
+<script src="{% static 'rede_miradas/js/noticias.js' %}?v=20261211" defer></script>
 
 {% endblock %}

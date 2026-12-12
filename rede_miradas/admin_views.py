@@ -16,6 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
+from django.views.decorators.http import require_POST
 
 from .admin_forms import (
     BlocoApresentacaoForm,
@@ -52,6 +53,25 @@ from .models import (
     Voto,
     TextosHome,
 )
+
+
+def _tem_permissao(usuario, permissao):
+    """Retorna True se for superusuário ou possuir a permissão específica."""
+    return usuario.is_superuser or usuario.has_perm(permissao)
+
+
+def _gerar_slug_unico(modelo, texto, ignorar_id=None):
+    """Gera um slug único e nunca vazio, evitando erro de duplicidade no banco."""
+    slug_base = slugify(texto or "") or "item"
+    slug = slug_base
+    contador = 2
+    consulta = modelo.objects.all()
+    if ignorar_id:
+        consulta = consulta.exclude(id=ignorar_id)
+    while consulta.filter(slug=slug).exists():
+        slug = f"{slug_base}-{contador}"
+        contador += 1
+    return slug
 
 
 def admin_required(view_func):
@@ -215,6 +235,11 @@ def admin_destaques_lista(request):
 
 @admin_required
 def admin_destaque_novo(request):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_destaques"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar destaques."
+        )
+        return redirect("admin_destaques_lista")
     if request.method == "POST":
         form = DestaqueForm(request.POST, request.FILES)
         if form.is_valid():
@@ -249,6 +274,11 @@ def admin_destaque_novo(request):
 
 @admin_required
 def admin_destaque_editar(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_destaques"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar destaques."
+        )
+        return redirect("admin_destaques_lista")
     destaque = get_object_or_404(Destaque, id=id)
     if request.method == "POST":
         form = DestaqueForm(request.POST, request.FILES, instance=destaque)
@@ -275,6 +305,11 @@ def admin_destaque_editar(request, id):
 
 @admin_required
 def admin_destaque_excluir(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_destaques"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar destaques."
+        )
+        return redirect("admin_destaques_lista")
     destaque = get_object_or_404(Destaque, id=id)
     if request.method == "POST":
         titulo = destaque.titulo or f"Destaque #{destaque.id}"
@@ -293,11 +328,9 @@ def admin_destaque_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_destaque_toggle(request, id):
-    if not (
-        request.user.is_superuser
-        or request.user.has_perm("rede_miradas.pode_gerenciar_destaques")
-    ):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_destaques"):
         messages.error(
             request, "Você não possui permissão para gerenciar destaques."
         )
@@ -392,6 +425,7 @@ def admin_bloco_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_bloco_toggle(request, id):
     bloco = get_object_or_404(BlocoApresentacao, id=id)
     bloco.ativo = not bloco.ativo
@@ -485,6 +519,7 @@ def admin_curta_home_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_curta_home_toggle(request, id):
     curta = get_object_or_404(Curta, id=id)
     curta.ativo = not curta.ativo
@@ -631,8 +666,9 @@ def admin_noticia_nova(request):
         form = NoticiaForm(request.POST, request.FILES)
         if form.is_valid():
             noticia = form.save(commit=False)
-            if not noticia.slug:
-                noticia.slug = slugify(noticia.titulo)
+            noticia.slug = _gerar_slug_unico(
+                Noticia, noticia.slug or noticia.titulo
+            )
             noticia.save()
             messages.success(
                 request, f'Notícia "{noticia.titulo}" cadastrada com sucesso!'
@@ -659,8 +695,9 @@ def admin_noticia_editar(request, id):
         form = NoticiaForm(request.POST, request.FILES, instance=noticia)
         if form.is_valid():
             noticia = form.save(commit=False)
-            if not noticia.slug:
-                noticia.slug = slugify(noticia.titulo)
+            noticia.slug = _gerar_slug_unico(
+                Noticia, noticia.slug or noticia.titulo, ignorar_id=noticia.id
+            )
             noticia.save()
             messages.success(
                 request, f'Notícia "{noticia.titulo}" atualizada com sucesso!'
@@ -699,11 +736,9 @@ def admin_noticia_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_noticia_toggle_pub(request, id):
-    if not (
-        request.user.is_superuser
-        or request.user.has_perm("rede_miradas.pode_publicar_noticia")
-    ):
+    if not _tem_permissao(request.user, "rede_miradas.pode_publicar_noticia"):
         messages.error(
             request, "Você não possui permissão para publicar notícias."
         )
@@ -717,11 +752,9 @@ def admin_noticia_toggle_pub(request, id):
 
 
 @admin_required
+@require_POST
 def admin_noticia_toggle_destaque(request, id):
-    if not (
-        request.user.is_superuser
-        or request.user.has_perm("rede_miradas.pode_destacar_noticia")
-    ):
+    if not _tem_permissao(request.user, "rede_miradas.pode_destacar_noticia"):
         messages.error(
             request, "Você não possui permissão para destacar notícias."
         )
@@ -869,6 +902,7 @@ def admin_trilhas_faixa_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_trilhas_faixa_toggle(request, id):
     item = get_object_or_404(TrilhasFaixaItem, id=id)
     item.ativo = not item.ativo
@@ -895,12 +929,19 @@ def admin_trilhas_cards_lista(request):
 
 @admin_required
 def admin_trilha_card_novo(request):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_trilhas"):
+        messages.error(
+            request,
+            "Você não possui permissão para gerenciar trilhas de aprendizagem.",
+        )
+        return redirect("admin_trilhas_cards_lista")
     if request.method == "POST":
         form = TrilhasCardForm(request.POST, request.FILES)
         if form.is_valid():
             card = form.save(commit=False)
-            if not card.slug:
-                card.slug = slugify(card.tag or card.titulo)
+            card.slug = _gerar_slug_unico(
+                TrilhasCard, card.slug or card.tag or card.titulo
+            )
             card.save()
             messages.success(
                 request, f'Trilha "{card.titulo}" criada com sucesso!'
@@ -937,13 +978,22 @@ def admin_trilha_card_novo(request):
 
 @admin_required
 def admin_trilha_card_editar(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_trilhas"):
+        messages.error(
+            request,
+            "Você não possui permissão para gerenciar trilhas de aprendizagem.",
+        )
+        return redirect("admin_trilhas_cards_lista")
     card = get_object_or_404(TrilhasCard, id=id)
     if request.method == "POST":
         form = TrilhasCardForm(request.POST, request.FILES, instance=card)
         if form.is_valid():
             card = form.save(commit=False)
-            if not card.slug:
-                card.slug = slugify(card.tag or card.titulo)
+            card.slug = _gerar_slug_unico(
+                TrilhasCard,
+                card.slug or card.tag or card.titulo,
+                ignorar_id=card.id,
+            )
             card.save()
             messages.success(request, f'Trilha "{card.titulo}" atualizada!')
             return redirect("admin_trilhas_cards_lista")
@@ -962,6 +1012,12 @@ def admin_trilha_card_editar(request, id):
 
 @admin_required
 def admin_trilha_card_excluir(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_trilhas"):
+        messages.error(
+            request,
+            "Você não possui permissão para gerenciar trilhas de aprendizagem.",
+        )
+        return redirect("admin_trilhas_cards_lista")
     card = get_object_or_404(TrilhasCard, id=id)
     if request.method == "POST":
         titulo = card.titulo
@@ -980,11 +1036,9 @@ def admin_trilha_card_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_trilha_card_toggle(request, id):
-    if not (
-        request.user.is_superuser
-        or request.user.has_perm("rede_miradas.pode_gerenciar_trilhas")
-    ):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_trilhas"):
         messages.error(
             request,
             "Você não possui permissão para gerenciar trilhas de aprendizagem.",
@@ -1010,8 +1064,8 @@ def admin_unidades_lista(request):
         .order_by("trilha__ordem", "ordem", "numero")
     )
 
-    if trilha_id:
-        unidades = unidades.filter(trilha_id=trilha_id)
+    if trilha_id and trilha_id.isdigit():
+        unidades = unidades.filter(trilha_id=int(trilha_id))
 
     trilhas = TrilhasCard.objects.order_by("ordem")
     return render(
@@ -1108,8 +1162,8 @@ def admin_topicos_lista(request):
     topicos = TopicoUnidadeTrilha.objects.select_related(
         "unidade", "unidade__trilha"
     ).order_by("unidade__trilha__ordem", "unidade__ordem", "ordem")
-    if unidade_id:
-        topicos = topicos.filter(unidade_id=unidade_id)
+    if unidade_id and unidade_id.isdigit():
+        topicos = topicos.filter(unidade_id=int(unidade_id))
 
     unidades = UnidadeTrilha.objects.select_related("trilha").order_by(
         "trilha__ordem", "numero"
@@ -1206,8 +1260,8 @@ def admin_subtopicos_lista(request):
     subtopicos = SubtopicoTrilha.objects.select_related("trilha").order_by(
         "trilha__ordem", "ordem"
     )
-    if trilha_id:
-        subtopicos = subtopicos.filter(trilha_id=trilha_id)
+    if trilha_id and trilha_id.isdigit():
+        subtopicos = subtopicos.filter(trilha_id=int(trilha_id))
 
     trilhas = TrilhasCard.objects.order_by("ordem")
     return render(
@@ -1330,6 +1384,11 @@ def admin_votacao(request):
 
 @admin_required
 def admin_curta_votacao_novo(request):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_votacao"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar a votação."
+        )
+        return redirect("admin_votacao")
     if request.method == "POST":
         form = CurtaVotacaoForm(request.POST, request.FILES)
         if form.is_valid():
@@ -1351,6 +1410,11 @@ def admin_curta_votacao_novo(request):
 
 @admin_required
 def admin_curta_votacao_editar(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_votacao"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar a votação."
+        )
+        return redirect("admin_votacao")
     curta = get_object_or_404(CurtaVotacao, id=id)
     if request.method == "POST":
         form = CurtaVotacaoForm(request.POST, request.FILES, instance=curta)
@@ -1373,6 +1437,11 @@ def admin_curta_votacao_editar(request, id):
 
 @admin_required
 def admin_curta_votacao_excluir(request, id):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_votacao"):
+        messages.error(
+            request, "Você não possui permissão para gerenciar a votação."
+        )
+        return redirect("admin_votacao")
     curta = get_object_or_404(CurtaVotacao, id=id)
     if request.method == "POST":
         titulo = curta.titulo
@@ -1391,11 +1460,9 @@ def admin_curta_votacao_excluir(request, id):
 
 
 @admin_required
+@require_POST
 def admin_curta_votacao_toggle(request, id):
-    if not (
-        request.user.is_superuser
-        or request.user.has_perm("rede_miradas.pode_gerenciar_votacao")
-    ):
+    if not _tem_permissao(request.user, "rede_miradas.pode_gerenciar_votacao"):
         messages.error(
             request, "Você não possui permissão para gerenciar a votação."
         )

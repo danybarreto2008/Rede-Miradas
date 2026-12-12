@@ -63,7 +63,7 @@
                 {% if destaque.botao_com_borda %}botao-com-borda{% else %}botao-sem-borda{% endif %}
             "
             style="
-                background-image: url('{{ destaque.imagem.url }}');
+                {% if destaque.imagem %}background-image: url('{{ destaque.imagem.url }}');{% endif %}
                 --cor-titulo: {{ destaque.cor_titulo }};
                 --cor-texto: {{ destaque.cor_texto }};
                 --cor-fundo-botao: {{ destaque.cor_fundo_botao }};
@@ -174,7 +174,9 @@
                 {% for curta in curtas %}
                     <a href="{{ curta.link_youtube }}" target="_blank" rel="noopener" class="curta-card" title="{{ curta.nome }}"
                        style="--cor-borda-1: {{ curta.cor_borda_1 }}; --cor-borda-2: {{ curta.cor_borda_2 }};">
-                        <img src="{{ curta.cartaz.url }}" alt="Cartaz de {{ curta.nome }}" class="curta-imagem">
+                        {% if curta.cartaz %}
+                            <img src="{{ curta.cartaz.url }}" alt="Cartaz de {{ curta.nome }}" class="curta-imagem">
+                        {% endif %}
                     </a>
                 {% endfor %}
 

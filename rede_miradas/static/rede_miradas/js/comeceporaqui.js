@@ -1,8 +1,3 @@
-/* =====================================================
-   PÁGINA "COMECE POR AQUI" — scripts
-   ===================================================== */
-
-
 /* ---------- Destaques: troca de banners (só se houver mais de 1) ---------- */
 
 let slideAtual = 0;
@@ -52,16 +47,6 @@ iniciarTimer();
 
 /* ---------- Animações ao rolar a página ---------- */
 
-/*
-   Esconde o elemento e, quando ele aparece na tela, adiciona a classe
-   "visivel" (o CSS faz a animação). Ao sair da tela, reseta para
-   animar de novo na volta.
-*/
-/*
-   Esconde o elemento e, quando ele aparece na tela, adiciona a classe
-   "visivel" (o CSS faz a animação). Acontece UMA vez só: depois de
-   animar, o elemento fica visível e não anima de novo ao rolar.
-*/
 function animarAoRolar(elemento, margemInferior) {
 
     if (!elemento || !('IntersectionObserver' in window)) {
@@ -87,8 +72,6 @@ function animarAoRolar(elemento, margemInferior) {
 
     observador.observe(elemento);
 }
-/* ---- COMPUTADOR: animações de cada parte da seção ---- */
-/* (no celular elas não rodam: lá cada seção inteira aparece, veja mais abaixo) */
 
 const ehCelular = window.matchMedia('(max-width: 767.98px)').matches;
 

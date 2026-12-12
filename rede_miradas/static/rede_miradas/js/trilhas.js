@@ -1,31 +1,14 @@
-/* =========================================================
-   PÁGINA INICIAL DAS TRILHAS
-   Arquivo: static/rede_miradas/js/trilhas.js
-   Carregado no fim do template com "defer", então o HTML
-   já existe quando este código roda.
-
-   O que este arquivo faz:
-   1. Coloca os enfeites no mesmo estilo da página de notícias
-      (estrelas azul-marinho e ícones flutuantes de lápis,
-      livro e mão), sem mexer na estrutura do HTML.
-   2. Faz a rolagem suave do botão "Conheça as trilhas"
-      quando ele aponta para uma âncora da própria página.
-   ========================================================= */
-
 
 /* ================= ENFEITES (estrelas e ícones flutuantes) ================= */
 (function () {
     const pagina = document.querySelector('.trilhas-pagina');
     if (!pagina) return;
 
-    // Os caminhos das imagens vêm do template (data-icone-*), porque o
-    // Django não processa {% static %} dentro de arquivos .js.
-    // Se o atributo não existir, usa o caminho padrão do /static/.
     const dados = pagina.dataset;
     const icones = {
         lapis: dados.iconeLapis || '/static/rede_miradas/img/icone-roteiro.png?v=5',
         livro: dados.iconeLivro || '/static/rede_miradas/img/icone-edicao.svg?v=5',
-        mao:   dados.iconeMao   || '/static/rede_miradas/img/icone-equipes.png?v=5'
+        mao: dados.iconeMao || '/static/rede_miradas/img/icone-equipes.png?v=5'
     };
 
     function criarEstrela(classeExtra) {
