@@ -354,3 +354,23 @@ class EstabilidadeESegurancaGeralTests(TestCase):
         with self.assertRaises(django_forms.ValidationError):
             _montar_link_rede("usuario com espaco", "instagram.com")
 
+    def test_views_ajax_retornam_401_quando_nao_autenticado(self):
+        resp_busca = self.client.get(reverse("buscar_perfis") + "?q=ab")
+        self.assertEqual(resp_busca.status_code, 401)
+        self.assertEqual(
+            resp_busca.json(),
+            {"mensagem": "Usuário não autenticado!"},
+        )
+
+        resp_selo = self.client.post(reverse("confirmar_selo", args=[1]))
+        self.assertEqual(resp_selo.status_code, 401)
+        self.assertEqual(
+            resp_selo.json(),
+            {"mensagem": "Usuário não autenticado!"},
+        )
+
+        self.client.force_login(self.admin)
+        resp_busca_ok = self.client.get(reverse("buscar_perfis") + "?q=ab")
+        self.assertEqual(resp_busca_ok.status_code, 200)
+        self.assertIn("perfis", resp_busca_ok.json())
+

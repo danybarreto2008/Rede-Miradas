@@ -177,7 +177,12 @@
         fetch(urlPerfis + '?q=' + encodeURIComponent(termo), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
-            .then(function (resposta) { return resposta.json(); })
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    return resposta.json().then(function (erro) { throw erro; });
+                }
+                return resposta.json();
+            })
             .then(function (dados) {
                 if (numero === pedido) {
                     perfisEncontrados = dados.perfis || [];

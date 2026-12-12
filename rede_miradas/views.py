@@ -36,9 +36,10 @@ from .selos import SELOS
 POSTS_POR_PAGINA = 6
 
 
-@login_required
 @require_POST
 def confirmar_selo(request, conquista_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"mensagem": "Usuário não autenticado!"}, status=401)
     SeloConquistado.objects.filter(
         id=conquista_id, usuario=request.user
     ).update(visualizado=True)
@@ -147,9 +148,10 @@ def ver_perfil(request, pk):
     )
 
 
-@login_required
 def buscar_perfis(request):
     """Busca de perfis pelo nome (usada na barra de busca do perfil)."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"mensagem": "Usuário não autenticado!"}, status=401)
 
     termo = request.GET.get("q", "").strip()
 
