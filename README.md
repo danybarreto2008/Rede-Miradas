@@ -71,7 +71,7 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Instalar as dependências
+### 3. Instalar dependências
 ```bash
 pip install -r requirements.txt
 ```
